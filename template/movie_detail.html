@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.name }} — Cinema Galaxy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glow {
+            text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f, 0 0 30px #ff007f;
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(255, 0, 120, 0.4);
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .backdrop {
+            background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), #000), url('{{ movie.image.url }}');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-b from-gray-900 via-black to-gray-900 text-white font-sans min-h-screen">
+
+    <nav class="bg-black/40 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
+            <a href="{% url 'home' %}" class="text-2xl font-bold text-pink-500 hover:text-pink-400 transition">🎬 Cinema Galaxy</a>
+            <ul class="hidden md:flex space-x-8 text-gray-300">
+                <li><a href="{% url 'home' %}" class="hover:text-pink-400 transition">Главная</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Афиша</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Билеты</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Контакты</a></li>
+            </ul>
+            <a href="{% url 'home' %}" class="md:hidden text-gray-300 hover:text-pink-400">←</a>
+        </div>
+    </nav>
+
+    <header class="backdrop relative text-center py-20">
+        <div class="absolute inset-0 bg-black/70"></div>
+        <div class="relative z-10 max-w-3xl mx-auto">
+            <h1 class="text-5xl font-extrabold text-pink-400 glow mb-4">{{ movie.name }}</h1>
+            <p class="text-gray-300 text-lg mb-4 max-w-2xl mx-auto">
+                Добро пожаловать в мир {{ movie.name }} — насладитесь фильмом на большом экране!
+            </p>
+            {% if movie.is_active %}
+            <span class="bg-green-500/20 text-green-300 px-4 py-2 rounded-lg text-sm font-semibold">🎟 В прокате</span>
+            {% else %}
+            <span class="bg-red-500/20 text-red-300 px-4 py-2 rounded-lg text-sm font-semibold">🚀 Скоро в кино</span>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row gap-12 fade-in">
+
+        <div class="flex-shrink-0">
+            <img src="{{ movie.image.url }}" alt="{{ movie.name }}"
+                class="rounded-xl shadow-lg w-[320px] h-[480px] object-cover card">
+        </div>
+
+        <div class="flex-1 bg-gray-800/60 rounded-xl p-8 shadow-lg card">
+            <h2 class="text-3xl font-bold text-pink-400 mb-4">{{ movie.name }}</h2>
+
+            <p class="text-gray-300 mb-4">
+                <span class="text-gray-400">⏰ Длительность:</span> {{ movie.due_end }}
+            </p>
+
+            <p class="text-gray-300 mb-6">
+                <span class="text-gray-400">📜 Описание:</span> {{ movie.description|default:"Описание фильма скоро появится..." }}
+            </p>
+
+            <h3 class="text-2xl font-semibold text-pink-300 mt-8 mb-4">🎞 Сеансы фильма</h3>
+
+            {% for p in performance %}
+            <div class="border-l-4 border-pink-500 bg-gray-700/40 p-4 mb-4 rounded-md">
+                <p class="text-gray-300"><span class="text-gray-400">📅 Дата:</span> {{ p.due_date }}</p>
+                <p class="text-gray-300"><span class="text-gray-400">💰 Цена:</span> {{ p.price }} ₸</p>
+                <p class="text-gray-300"><span class="text-gray-400">🏛 Зал:</span> {{ p.hall }}</p>
+                <p class="text-gray-300"><span class="text-gray-400">🎭 Театр:</span> {{ p.teater }}</p>
+                <p class="text-gray-300"><span class="text-gray-400">🎬 Фильм:</span> {{ p.movie }}</p>
+                <p class="text-gray-300">
+                    <span class="text-gray-400">✅ Активен:</span>
+                    {% if p.is_active %}
+                    <span class="text-green-400">Да</span>
+                    {% else %}
+                    <span class="text-red-400">Нет</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 italic">Пока нет информации о предстоящих сеансах этого фильма.</p>
+            {% endfor %}
+
+            {% if movie.is_active %}
+            <a href="#" class="inline-block mt-8 bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 px-8 rounded-lg transition">
+                🎟 Купить билет
+            </a>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="bg-black/40 text-gray-500 border-t border-gray-700 py-8 mt-16 text-center">
+        <p>© 2025 <span class="text-pink-400 font-semibold">Cinema Galaxy</span>. Все права защищены.</p>
+        <p class="mt-2 text-sm">📍 г. Москва, ул. Кино, 12 | ☎ +7 (495) 123-45-67</p>
+    </footer>
+
+</body>
+
+</html>

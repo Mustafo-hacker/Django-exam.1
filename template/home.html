@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinema Galaxy — Премиум кинотеатр</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .movie-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 120, 0.4);
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-b from-gray-900 via-black to-gray-900 text-white font-sans min-h-screen">
+
+    <nav class="bg-black/40 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
+            <a href="/" class="text-2xl font-bold text-pink-500">🎬 Cinema Galaxy</a>
+            <ul class="hidden md:flex space-x-8 text-gray-300">
+                <li><a href="/" class="hover:text-pink-400 transition">Главная</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Афиша</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Билеты</a></li>
+                <li><a href="#" class="hover:text-pink-400 transition">Контакты</a></li>
+            </ul>
+            <button class="md:hidden text-gray-300 focus:outline-none">☰</button>
+        </div>
+    </nav>
+
+    <header class="relative text-center py-20 bg-[url('https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center">
+        <div class="absolute inset-0 bg-black/60"></div>
+        <div class="relative z-10 max-w-3xl mx-auto">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-pink-400 mb-4 drop-shadow-lg">Добро пожаловать в Cinema Galaxy</h1>
+            <p class="text-gray-300 text-lg mb-6">Ощути магию кино — лучшие фильмы, премьеры и атмосфера большого экрана!</p>
+            <a href="#" class="bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 px-8 rounded-lg transition">🎟 Купить билет</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-16">
+        <h2 class="text-3xl font-bold text-pink-400 mb-8 text-center">🎞 Сейчас в прокате</h2>
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {% for a in movie %}
+            {% if a.is_active %}
+            <div class="movie-card bg-gray-800 rounded-xl overflow-hidden shadow-lg fade-in">
+                <a href="{% url 'movie_detail' a.pk %}">
+                    <img src="{{ a.image.url }}" alt="{{ a.name }}" class="w-full h-[420px] object-cover">
+                </a>
+                <div class="p-5">
+                    <h3 class="text-2xl font-bold text-pink-400 mb-1">{{ a.name }}</h3>
+                    <p class="text-gray-400 mb-1">⏰ Длительность: {{ a.due_end }}</p>
+                    <p class="text-green-400 font-semibold">🎟 В прокате</p>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto px-6 py-16 border-t border-gray-800">
+        <h2 class="text-3xl font-bold text-pink-400 mb-8 text-center">🚀 Скоро в кино</h2>
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {% for a in movie %}
+            {% if not a.is_active %}
+            <div class="movie-card bg-gray-800 rounded-xl overflow-hidden shadow-lg fade-in">
+                <img src="{{ a.image.url }}" alt="{{ a.name }}" class="w-full h-[420px] object-cover">
+                <div class="p-5">
+                    <h3 class="text-2xl font-bold text-gray-200 mb-1">{{ a.name }}</h3>
+                    <p class="text-red-400 font-semibold">📅 Скоро в прокате</p>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer class="bg-black/40 text-gray-400 border-t border-gray-700 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 <span class="text-pink-400 font-semibold">Cinema Galaxy</span>. Все права защищены.</p>
+            <p class="mt-2 text-sm">📍 г. Москва, ул. Кино, 12 | ☎ +7 (495) 123-45-67</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
